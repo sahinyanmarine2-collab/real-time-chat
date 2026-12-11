@@ -160,6 +160,86 @@ function formatTime(isoString) {
   return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+function SwipeToDeleteBox({ enabled, onDelete, children }) {
+  const [offsetX, setOffsetX] = React.useState(0);
+  const [dragging, setDragging] = React.useState(false);
+  const startXRef = React.useRef(null);
+
+  if (!enabled) {
+    return children;
+  }
+
+  const handlePointerDown = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    startXRef.current = e.clientX;
+    setDragging(true);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragging || startXRef.current === null) return;
+    const deltaX = e.clientX - startXRef.current;
+    // Թույլ ենք տալիս քաշել միայն դեպի ձախ (մինչև -95px)
+    const nextOffset = Math.max(-95, Math.min(0, deltaX));
+    setOffsetX(nextOffset);
+  };
+
+  const handlePointerUp = () => {
+    if (!dragging) return;
+    setDragging(false);
+    startXRef.current = null;
+    if (offsetX <= -65) {
+      setOffsetX(0);
+      onDelete?.();
+    } else {
+      setOffsetX(0);
+    }
+  };
+
+  return (
+    <div
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        borderRadius: 14,
+        touchAction: "pan-y",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-end",
+          paddingRight: 14,
+          background: "rgba(239, 68, 68, 0.16)",
+          color: "#ef4444",
+          fontSize: 12,
+          fontWeight: 600,
+          pointerEvents: "none",
+        }}
+      >
+        Ջնջել
+      </div>
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        style={{
+          transform: `translateX(${offsetX}px)`,
+          transition: dragging ? "none" : "transform 0.18s ease",
+          cursor: dragging ? "grabbing" : "grab",
+          userSelect: "none",
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function ChatPage({ auth, onLogout }) {
   const { token, user } = auth;
   const currentUserId = getId(user);
@@ -1621,15 +1701,20 @@ export default function ChatPage({ auth, onLogout }) {
                         border: isMine ? "none" : "1px solid rgba(226, 232, 240, 0.9)",
                       }}
                     >
-                      <div
-                        style={{
-                          fontSize: 14,
-                          lineHeight: 1.5,
-                          wordBreak: "break-word",
-                        }}
+                      <SwipeToDeleteBox
+                        enabled={isMine}
+                        onDelete={() => handleDeleteMessage(m)}
                       >
-                        {m.content || m.text || ""}
-                      </div>
+                        <div
+                          style={{
+                            fontSize: 14,
+                            lineHeight: 1.5,
+                            wordBreak: "break-word",
+                          }}
+                        >
+                          {m.content || m.text || ""}
+                        </div>
+                      </SwipeToDeleteBox>
                       {timeLabel && (
                         <div
                           style={{
