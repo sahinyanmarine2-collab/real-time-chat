@@ -624,6 +624,35 @@ export default function ChatPage({ auth, onLogout }) {
     messageInputRef.current?.focus();
   }
 
+  async function handleDeleteMessage(msg, scope = "both") {
+    const msgId = getId(msg);
+    const chatId = getId(msg?.chat) || getId(selectedChat);
+    if (!msgId) return;
+
+    try {
+      setError("");
+      setDeleteMenuMsgId(null);
+      const res = await apiRequest(`/messages/${msgId}?scope=${scope}`, {
+        method: "DELETE",
+        token,
+      });
+      setMessages((prev) => prev.filter((m) => getId(m) !== msgId));
+      if (chatId) {
+        setChats((prev) =>
+          prev.map((c) => {
+            if (getId(c) !== chatId) return c;
+            const latestId = getId(c.latestMessage);
+            return latestId === msgId
+              ? { ...c, latestMessage: res?.nextLatestMessage || null }
+              : c;
+          })
+        );
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function handleSendMessage(e) {
     e.preventDefault();
     const chatId = getId(selectedChat);
