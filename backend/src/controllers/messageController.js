@@ -7,9 +7,10 @@ const User = require("../models/User");
 // @access  Private
 const sendMessage = async (req, res, next) => {
     try {
-        const { content, chatId } = req.body;
+        const { content, chatId, messageType, audioData, audioDuration } = req.body;
 
-        if (!content || !content.trim() || !chatId) {
+        const isAudio = messageType === "audio" && Boolean(audioData);
+        if ((!isAudio && (!content || !content.trim())) || !chatId) {
             res.status(400);
             throw new Error("content and chatId are required");
         }

@@ -169,6 +169,12 @@ export default function ChatPage({ auth, onLogout }) {
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
   const [deleteMenuMsgId, setDeleteMenuMsgId] = useState(null);
+  const [isRecordingVoice, setIsRecordingVoice] = useState(false);
+  const [voiceSeconds, setVoiceSeconds] = useState(0);
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
+  const voiceTimerRef = useRef(null);
+  const voiceStartTimeRef = useRef(null);
   const [focusedInput, setFocusedInput] = useState("");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
@@ -650,6 +656,96 @@ export default function ChatPage({ auth, onLogout }) {
       }
     } catch (err) {
       setError(err.message);
+    }
+  }
+
+  async function handleToggleVoiceRecord() {
+    const chatId = getId(selectedChat);
+    if (!chatId) return;
+
+    if (isRecordingVoice) {
+      setIsRecordingVoice(false);
+      if (voiceTimerRef.current) {
+        clearInterval(voiceTimerRef.current);
+        voiceTimerRef.current = null;
+      }
+      mediaRecorderRef.current?.stop();
+      return;
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError("Այս բրաուզերը ձայնագրություն չի աջակցում");
+      return;
+    }
+
+    try {
+      setError("");
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      voiceStartTimeRef.current = Date.now();
+      setVoiceSeconds(0);
+
+      voiceTimerRef.current = setInterval(() => {
+        setVoiceSeconds((prev) => prev + 1);
+      }, 1000);
+
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        const duration = Math.max(
+          1,
+          Math.round((Date.now() - (voiceStartTimeRef.current || Date.now())) / 1000)
+        );
+        const blob = new Blob(audioChunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        audioChunksRef.current = [];
+
+        if (!blob.size) return;
+
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const base64Audio = reader.result;
+          if (typeof base64Audio !== "string") return;
+          try {
+            const data = await apiRequest("/messages", {
+              method: "POST",
+              token,
+              body: {
+                chatId,
+                messageType: "audio",
+                content: "🎤 Ձայնային հաղորդագրություն",
+                audioData: base64Audio,
+                audioDuration: duration,
+              },
+            });
+            const created = data.message || data.data || data;
+            setMessages((prev) => [...prev, created]);
+            setChats((prev) =>
+              prev.map((c) =>
+                getId(c) === chatId
+                  ? { ...c, latestMessage: created, updatedAt: new Date().toISOString() }
+                  : c
+              )
+            );
+          } catch (err) {
+            setError(err.message);
+          }
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setIsRecordingVoice(true);
+    } catch (err) {
+      setError(err.message || "Խոսափողի թույլտվություն չի տրվել");
     }
   }
 
@@ -1625,7 +1721,23 @@ export default function ChatPage({ auth, onLogout }) {
                           cursor: "pointer",
                         }}
                       >
-                        {m.content || m.text || ""}
+                        {m.audioData ? (
+                          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                            <audio
+                              controls
+                              src={m.audioData}
+                              onClick={(e) => e.stopPropagation()}
+                              style={{ maxWidth: 230, height: 34 }}
+                            />
+                            {m.audioDuration ? (
+                              <span style={{ fontSize: 11, opacity: 0.78 }}>
+                                🎤 {m.audioDuration}վ
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : (
+                          m.content || m.text || ""
+                        )}
                         {deleteMenuMsgId === getId(m) && (
                           <div
                             onClick={(e) => e.stopPropagation()}
