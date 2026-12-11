@@ -372,6 +372,35 @@ export default function AuthPage({ onAuthSuccess }) {
           </div>
         )}
       </div>
-    </div>
+    
+        <div
+          style={{
+            marginTop: "18px",
+            paddingTop: "12px",
+            borderTop: "1px solid rgba(255, 255, 255, 0.12)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "8px",
+            fontSize: "13px",
+            opacity: 0.9,
+          }}
+        >
+          <span>Marine Sahinyan</span>
+          <span>•</span>
+          <a
+            href="https://www.instagram.com/marinasahinyan1/"
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              color: "#60a5fa",
+              textDecoration: "none",
+              fontWeight: 600,
+            }}
+          >
+            @marinasahinyan1
+          </a>
+        </div>
+</div>
   );
 }
