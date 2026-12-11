@@ -1,24 +1,15 @@
-const fs = require("fs").promises;
-const path = require("path");
+const mongoose = require("mongoose");
+const User = require("../models/User");
 
-// Քանի որ գտնվում ենք src/controllers-ում, 2 մակարդակ վերև ենք բարձրանում (../../)՝ users.json-ին հասնելու համար
-const usersFilePath = path.join(__dirname, "../../users.json");
-
-// Օժանդակ ֆունկցիաներ՝ ֆայլից կարդալու և գրելու կրկնվող կոդը կրճատելու համար
-const readUsersFile = async () => {
-    const data = await fs.readFile(usersFilePath, "utf-8");
-    return JSON.parse(data);
-};
-
-const writeUsersFile = async (users) => {
-    await fs.writeFile(usersFilePath, JSON.stringify(users, null, 4), "utf-8");
-};
+// Օժանդակ ֆունկցիա՝ ստուգելու համար, արդյոք տողը վավեր MongoDB ObjectId է
+const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
 // @desc    Get all users
 // @route   GET /api/users
 const getAllUsers = async (req, res, next) => {
     try {
-        const users = await readUsersFile();
+        const users = await User.find().sort({ createdAt: -1 });
+
         res.status(200).json({
             success: true,
             count: users.length,
@@ -33,22 +24,21 @@ const getAllUsers = async (req, res, next) => {
 // @route   GET /api/users/:id
 const getUserById = async (req, res, next) => {
     try {
-        const userId = parseInt(req.params.id, 10);
+        const { id } = req.params;
 
-        if (isNaN(userId)) {
+        if (!isValidObjectId(id)) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid ID format. ID must be a number"
+                message: "Invalid user ID format"
             });
         }
 
-        const users = await readUsersFile();
-        const user = users.find((u) => u.id === userId);
+        const user = await User.findById(id);
 
         if (!user) {
             return res.status(404).json({
                 success: false,
-                message: `User with ID ${userId} not found`
+                message: `User with ID ${id} not found`
             });
         }
 
@@ -65,7 +55,7 @@ const getUserById = async (req, res, next) => {
 // @route   POST /api/users
 const createUser = async (req, res, next) => {
     try {
-        const { username, email } = req.body;
+        const { username, email, bio, avatar } = req.body;
 
         if (!username || !email) {
             return res.status(400).json({
@@ -74,29 +64,12 @@ const createUser = async (req, res, next) => {
             });
         }
 
-        const users = await readUsersFile();
-
-        const emailExists = users.some(
-            (u) => u.email.toLowerCase() === email.trim().toLowerCase()
-        );
-
-        if (emailExists) {
-            return res.status(409).json({
-                success: false,
-                message: "User with this email already exists"
-            });
-        }
-
-        const newId = users.length > 0 ? users[users.length - 1].id + 1 : 1;
-
-        const newUser = {
-            id: newId,
-            username: username.trim(),
-            email: email.trim().toLowerCase()
-        };
-
-        users.push(newUser);
-        await writeUsersFile(users);
+        const newUser = await User.create({
+            username,
+            email,
+            bio,
+            avatar
+        });
 
         res.status(201).json({
             success: true,
@@ -112,60 +85,47 @@ const createUser = async (req, res, next) => {
 // @route   PUT /api/users/:id
 const updateUser = async (req, res, next) => {
     try {
-        const userId = parseInt(req.params.id, 10);
+        const { id } = req.params;
 
-        if (isNaN(userId)) {
+        if (!isValidObjectId(id)) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid ID format. ID must be a number"
+                message: "Invalid user ID format"
             });
         }
 
-        const { username, email } = req.body;
+        const { username, email, bio, avatar } = req.body;
 
-        if (!username && !email) {
+        // Կառուցում ենք միայն փոխանցված դաշտերի օբյեկտը
+        const updates = {};
+        if (username !== undefined) updates.username = username;
+        if (email !== undefined) updates.email = email;
+        if (bio !== undefined) updates.bio = bio;
+        if (avatar !== undefined) updates.avatar = avatar;
+
+        if (Object.keys(updates).length === 0) {
             return res.status(400).json({
                 success: false,
-                message: "At least one field (username or email) is required to update"
+                message: "At least one field is required to update"
             });
         }
 
-        const users = await readUsersFile();
-        const userIndex = users.findIndex((u) => u.id === userId);
+        const updatedUser = await User.findByIdAndUpdate(id, updates, {
+            new: true,
+            runValidators: true
+        });
 
-        if (userIndex === -1) {
+        if (!updatedUser) {
             return res.status(404).json({
                 success: false,
-                message: `User with ID ${userId} not found`
+                message: `User with ID ${id} not found`
             });
         }
-
-        if (email) {
-            const normalizedEmail = email.trim().toLowerCase();
-            const emailTakenByOther = users.some(
-                (u) => u.email.toLowerCase() === normalizedEmail && u.id !== userId
-            );
-
-            if (emailTakenByOther) {
-                return res.status(409).json({
-                    success: false,
-                    message: "Email is already in use by another user"
-                });
-            }
-
-            users[userIndex].email = normalizedEmail;
-        }
-
-        if (username) {
-            users[userIndex].username = username.trim();
-        }
-
-        await writeUsersFile(users);
 
         res.status(200).json({
             success: true,
             message: "User updated successfully",
-            data: users[userIndex]
+            data: updatedUser
         });
     } catch (error) {
         next(error);
@@ -176,27 +136,23 @@ const updateUser = async (req, res, next) => {
 // @route   DELETE /api/users/:id
 const deleteUser = async (req, res, next) => {
     try {
-        const userId = parseInt(req.params.id, 10);
+        const { id } = req.params;
 
-        if (isNaN(userId)) {
+        if (!isValidObjectId(id)) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid ID format. ID must be a number"
+                message: "Invalid user ID format"
             });
         }
 
-        const users = await readUsersFile();
-        const userIndex = users.findIndex((u) => u.id === userId);
+        const deletedUser = await User.findByIdAndDelete(id);
 
-        if (userIndex === -1) {
+        if (!deletedUser) {
             return res.status(404).json({
                 success: false,
-                message: `User with ID ${userId} not found`
+                message: `User with ID ${id} not found`
             });
         }
-
-        const [deletedUser] = users.splice(userIndex, 1);
-        await writeUsersFile(users);
 
         res.status(200).json({
             success: true,
