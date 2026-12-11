@@ -458,7 +458,6 @@ export default function ChatPage({ auth, onLogout }) {
     setTypingText("");
     if (chatId && socketRef.current) {
       socketRef.current.emit("join_chat", { chatId });
-      socketRef.current.emit("join_chat", chatId);
     }
   }, [selectedChat]);
 
@@ -613,6 +612,13 @@ export default function ChatPage({ auth, onLogout }) {
       });
       const created = data.message || data.data || data;
       setMessages((prev) => [...prev, created]);
+      setChats((prev) =>
+        prev.map((c) =>
+          getId(c) === chatId
+            ? { ...c, latestMessage: created, updatedAt: new Date().toISOString() }
+            : c
+        )
+      );
       setNewMessage("");
       setShowEmojiPicker(false);
       socketRef.current?.emit("stop_typing", { chatId });
