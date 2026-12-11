@@ -1,23 +1,33 @@
 const express = require("express");
-const authRoutes = require("./routes/authRoutes");
+const cors = require("cors");
 const userRoutes = require("./routes/userRoutes");
+const authRoutes = require("./routes/authRoutes");
+const chatRoutes = require("./routes/chatRoutes");
+const messageRoutes = require("./routes/messageRoutes");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
 const app = express();
 
-// Middleware՝ մուտքային JSON տվյալները կարդալու համար
+// Հիմնական middleware-ներ
+app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Health check route
+// Ստուգողական route (Health check)
 app.get("/", (req, res) => {
-    res.send("Real-Time Chat Server is working!");
+    res.status(200).json({
+        success: true,
+        message: "Real-Time Chat API is running"
+    });
 });
 
 // API Routes
-app.use("/api/auth", authRoutes);
+app.use("/api/messages", messageRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/chats", chatRoutes);
 
-// Սխալների մշակման middleware-ներ
+// Սխալների կենտրոնացված մշակում (միշտ ամենավերջում)
 app.use(notFound);
 app.use(errorHandler);
 

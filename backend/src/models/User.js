@@ -22,6 +22,13 @@ const userSchema = new mongoose.Schema(
                 "Please provide a valid email address"
             ]
         },
+        phone: {
+            type: String,
+            trim: true,
+            unique: true,
+            sparse: true,
+            default: undefined
+        },
         password: {
             type: String,
             required: [true, "Password is required"],
@@ -51,8 +58,6 @@ const userSchema = new mongoose.Schema(
     }
 );
 
-// Նախքան բազայում պահելը՝ հեշավորում ենք գաղտնաբառը
-// Նախքան բազայում պահելը՝ հեշավորում ենք գաղտնաբառը
 userSchema.pre("save", async function () {
     if (!this.isModified("password")) {
         return;
@@ -62,8 +67,6 @@ userSchema.pre("save", async function () {
     this.password = await bcrypt.hash(this.password, salt);
 });
 
-
-// Մեթոդ՝ մուտքագրված գաղտնաբառը պահված հեշի հետ համեմատելու համար
 userSchema.methods.matchPassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };

@@ -1,18 +1,19 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-// Օժանդակ ֆունկցիա՝ JWT Token գեներացնելու համար
 const generateToken = (userId) => {
     return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
         expiresIn: process.env.JWT_EXPIRES_IN || "7d"
     });
 };
 
+const normalizePhone = (value = "") => String(value).replace(/\D+/g, "");
+
 // @desc    Register a new user
 // @route   POST /api/auth/register
 const registerUser = async (req, res, next) => {
     try {
-        const { username, email, password, bio, avatar } = req.body;
+        const { username, email, password, bio, avatar, phone, phoneNumber } = req.body;
 
         if (!username || !email || !password) {
             return res.status(400).json({
@@ -21,9 +22,23 @@ const registerUser = async (req, res, next) => {
             });
         }
 
+        const rawPhone = String(phone || phoneNumber || "").trim();
+        const cleanPhone = normalizePhone(rawPhone);
+
+        if (cleanPhone) {
+            const existingPhoneUser = await User.findOne({ phone: cleanPhone });
+            if (existingPhoneUser) {
+                return res.status(409).json({
+                    success: false,
+                    message: "This phone number is already registered"
+                });
+            }
+        }
+
         const user = await User.create({
             username,
             email,
+            phone: cleanPhone || undefined,
             password,
             bio,
             avatar
@@ -39,6 +54,7 @@ const registerUser = async (req, res, next) => {
                 _id: user._id,
                 username: user.username,
                 email: user.email,
+                phone: user.phone,
                 avatar: user.avatar,
                 bio: user.bio,
                 isOnline: user.isOnline,
@@ -63,7 +79,6 @@ const loginUser = async (req, res, next) => {
             });
         }
 
-        // Բացահայտ կանչում ենք .select("+password"), քանի որ մոդելում դրված է select: false
         const user = await User.findOne({ email: email.toLowerCase().trim() }).select("+password");
 
         if (!user || !(await user.matchPassword(password))) {
@@ -83,6 +98,7 @@ const loginUser = async (req, res, next) => {
                 _id: user._id,
                 username: user.username,
                 email: user.email,
+                phone: user.phone,
                 avatar: user.avatar,
                 bio: user.bio,
                 isOnline: user.isOnline,

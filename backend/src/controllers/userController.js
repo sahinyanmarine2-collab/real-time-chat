@@ -1,14 +1,35 @@
 const mongoose = require("mongoose");
 const User = require("../models/User");
 
-// Օժանդակ ֆունկցիա՝ ստուգելու համար, արդյոք տողը վավեր MongoDB ObjectId է
 const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
+const normalizePhone = (value = "") => String(value).replace(/\D+/g, "");
+const escapeRegex = (value = "") => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// @desc    Get all users
+// @desc    Get all users (with optional search by username, email, or phone)
 // @route   GET /api/users
 const getAllUsers = async (req, res, next) => {
     try {
-        const users = await User.find().sort({ createdAt: -1 });
+        const rawSearch = String(req.query.search || "").trim();
+        let filter = {};
+
+        if (rawSearch) {
+            const safeRegex = new RegExp(escapeRegex(rawSearch), "i");
+            const digits = normalizePhone(rawSearch);
+
+            const conditions = [
+                { username: safeRegex },
+                { email: safeRegex },
+                { phone: safeRegex }
+            ];
+
+            if (digits.length >= 3) {
+                conditions.push({ phone: new RegExp(escapeRegex(digits), "i") });
+            }
+
+            filter = { $or: conditions };
+        }
+
+        const users = await User.find(filter).sort({ createdAt: -1 });
 
         res.status(200).json({
             success: true,
@@ -55,7 +76,7 @@ const getUserById = async (req, res, next) => {
 // @route   POST /api/users
 const createUser = async (req, res, next) => {
     try {
-        const { username, email, bio, avatar } = req.body;
+        const { username, email, phone, phoneNumber, bio, avatar } = req.body;
 
         if (!username || !email) {
             return res.status(400).json({
@@ -67,6 +88,7 @@ const createUser = async (req, res, next) => {
         const newUser = await User.create({
             username,
             email,
+            phone: normalizePhone(phone || phoneNumber || ""),
             bio,
             avatar
         });
@@ -94,12 +116,14 @@ const updateUser = async (req, res, next) => {
             });
         }
 
-        const { username, email, bio, avatar } = req.body;
+        const { username, email, phone, phoneNumber, bio, avatar } = req.body;
 
-        // Կառուցում ենք միայն փոխանցված դաշտերի օբյեկտը
         const updates = {};
         if (username !== undefined) updates.username = username;
         if (email !== undefined) updates.email = email;
+        if (phone !== undefined || phoneNumber !== undefined) {
+            updates.phone = normalizePhone(phone !== undefined ? phone : phoneNumber);
+        }
         if (bio !== undefined) updates.bio = bio;
         if (avatar !== undefined) updates.avatar = avatar;
 
