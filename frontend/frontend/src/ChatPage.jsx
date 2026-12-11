@@ -891,7 +891,7 @@ export default function ChatPage({ auth, onLogout }) {
               width: "100%",
               maxWidth: 720,
               aspectRatio: "16 / 10",
-              borderRadius: 24,
+              borderRadius: 28,
               overflow: "hidden",
               background: "#1e293b",
               border: "1px solid rgba(255,255,255,0.14)",
@@ -1929,7 +1929,7 @@ export default function ChatPage({ auth, onLogout }) {
                     flex: 1,
                     minWidth: 0,
                     padding: "12px 17px",
-                    borderRadius: 24,
+                    borderRadius: 28,
                     border:
                       focusedInput === "message"
                         ? "1.5px solid #6366f1"
@@ -1952,7 +1952,7 @@ export default function ChatPage({ auth, onLogout }) {
                   style={{
                     padding: isMobile ? "0 17px" : "0 24px",
                     height: 44,
-                    borderRadius: 24,
+                    borderRadius: 28,
                     border: "none",
                     background: "linear-gradient(135deg, #4f46e5 0%, #2563eb 100%)",
                     color: "#ffffff",
