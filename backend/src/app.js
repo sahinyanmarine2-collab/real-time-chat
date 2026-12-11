@@ -1,4 +1,5 @@
 const express = require("express");
+const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
@@ -13,9 +14,10 @@ app.get("/", (req, res) => {
 });
 
 // API Routes
+app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 
-// Սխալների մշակման middleware-ներ (միշտ գրվում են route-երից հետո)
+// Սխալների մշակման middleware-ներ
 app.use(notFound);
 app.use(errorHandler);
 
