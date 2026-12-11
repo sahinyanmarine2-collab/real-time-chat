@@ -168,6 +168,7 @@ export default function ChatPage({ auth, onLogout }) {
   const [selectedChat, setSelectedChat] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
+  const [deleteMenuMsgId, setDeleteMenuMsgId] = useState(null);
   const [focusedInput, setFocusedInput] = useState("");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
@@ -1582,20 +1583,78 @@ export default function ChatPage({ auth, onLogout }) {
                       }}
                     >
                       <div
-                        onContextMenu={(e) => {
-                          if (!isMine) return;
-                          e.preventDefault();
-                          handleDeleteMessage(m);
+                        onClick={() => {
+                          const mid = getId(m);
+                          setDeleteMenuMsgId((prev) => (prev === mid ? null : mid));
                         }}
-                        title={isMine ? "Нажмите правой кнопкой, чтобы удалить" : undefined}
                         style={{
+                          position: "relative",
                           fontSize: 14,
                           lineHeight: 1.5,
                           wordBreak: "break-word",
                           whiteSpace: "pre-wrap",
+                          cursor: "pointer",
                         }}
                       >
                         {m.content || m.text || ""}
+                        {deleteMenuMsgId === getId(m) && (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            style={{
+                              position: "absolute",
+                              bottom: "calc(100% + 6px)",
+                              right: isMine ? 0 : "auto",
+                              left: isMine ? "auto" : 0,
+                              zIndex: 30,
+                              background: "#ffffff",
+                              color: "#0f172a",
+                              border: "1px solid rgba(15, 23, 42, 0.12)",
+                              borderRadius: 10,
+                              boxShadow: "0 10px 24px rgba(15, 23, 42, 0.16)",
+                              padding: 4,
+                              minWidth: 165,
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: 2,
+                            }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteMessage(m, "me")}
+                              style={{
+                                background: "transparent",
+                                border: "none",
+                                borderRadius: 7,
+                                padding: "7px 10px",
+                                textAlign: "left",
+                                fontSize: 12,
+                                color: "#0f172a",
+                                cursor: "pointer",
+                              }}
+                            >
+                              Ջնջել իմ մոտից
+                            </button>
+                            {isMine && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteMessage(m, "both")}
+                                style={{
+                                  background: "transparent",
+                                  border: "none",
+                                  borderRadius: 7,
+                                  padding: "7px 10px",
+                                  textAlign: "left",
+                                  fontSize: 12,
+                                  fontWeight: 600,
+                                  color: "#dc2626",
+                                  cursor: "pointer",
+                                }}
+                              >
+                                Ջնջել երկուսիս մոտ
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
                       {timeLabel && (
                         <div
