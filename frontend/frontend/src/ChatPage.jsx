@@ -591,6 +591,20 @@ export default function ChatPage({ auth, onLogout }) {
       cleanupCallMedia();
     });
 
+    socket.on("message_deleted", ({ messageId, chatId }) => {
+      if (!messageId) return;
+      setMessages((prev) => prev.filter((m) => getId(m) !== messageId));
+      if (chatId) {
+        setChats((prev) =>
+          prev.map((c) => {
+            if (getId(c) !== chatId) return c;
+            const latestId = getId(c.latestMessage);
+            return latestId === messageId ? { ...c, latestMessage: null } : c;
+          })
+        );
+      }
+    });
+
     return () => {
       cleanupCallMedia();
       socket.disconnect();
@@ -621,6 +635,32 @@ export default function ChatPage({ auth, onLogout }) {
     setNewMessage((prev) => `${prev}${emoji}`);
     emitTypingSignal();
     messageInputRef.current?.focus();
+  }
+
+  async function handleDeleteMessage(msg) {
+    const msgId = getId(msg);
+    const chatId = getId(msg.chat) || getId(selectedChat);
+    if (!msgId) return;
+
+    try {
+      setError("");
+      await apiRequest(`/messages/${msgId}`, {
+        method: "DELETE",
+        token,
+      });
+      setMessages((prev) => prev.filter((m) => getId(m) !== msgId));
+      if (chatId) {
+        setChats((prev) =>
+          prev.map((c) => {
+            if (getId(c) !== chatId) return c;
+            const latestId = getId(c.latestMessage);
+            return latestId === msgId ? { ...c, latestMessage: null } : c;
+          })
+        );
+      }
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   async function handleSendMessage(e) {

@@ -14,7 +14,6 @@ const sendMessage = async (req, res, next) => {
             throw new Error("content and chatId are required");
         }
 
-        // Ստուգում ենք՝ արդյոք չաթը գոյություն ունի և օգտատերը դրա մասնակիցն է
         const chat = await Chat.findById(chatId);
         if (!chat) {
             res.status(404);
@@ -30,7 +29,6 @@ const sendMessage = async (req, res, next) => {
             throw new Error("You are not a participant of this chat");
         }
 
-        // Ստեղծում ենք հաղորդագրությունը բազայում
         let message = await Message.create({
             sender: req.user._id,
             content: content.trim(),
@@ -45,12 +43,10 @@ const sendMessage = async (req, res, next) => {
             select: "username email avatar isOnline lastSeen"
         });
 
-        // Թարմացնում ենք չաթի վերջին հաղորդագրությունը
         await Chat.findByIdAndUpdate(chatId, {
             latestMessage: message._id
         });
 
-        // Եթե Socket.IO-ն միացված է, ուղարկում ենք իրական ժամանակի ծանուցում չաթի մյուս մասնակիցներին
         const io = req.app.get("io");
         if (io) {
             message.chat.participants.forEach((participant) => {
@@ -107,7 +103,58 @@ const fetchMessages = async (req, res, next) => {
     }
 };
 
+// @desc    Ջնջել հաղորդագրությունը (երկու կողմից)
+// @route   DELETE /api/messages/:messageId
+// @access  Private
+const deleteMessage = async (req, res, next) => {
+    try {
+        const { messageId } = req.params;
+
+        const message = await Message.findById(messageId);
+        if (!message) {
+            res.status(404);
+            throw new Error("Message not found");
+        }
+
+        if (message.sender.toString() !== req.user._id.toString()) {
+            res.status(403);
+            throw new Error("You can only delete your own messages");
+        }
+
+        const chatId = message.chat.toString();
+        await Message.findByIdAndDelete(messageId);
+
+        const nextLatest = await Message.findOne({ chat: chatId }).sort({ createdAt: -1 });
+        await Chat.findByIdAndUpdate(chatId, {
+            latestMessage: nextLatest ? nextLatest._id : null
+        });
+
+        const chat = await Chat.findById(chatId);
+        const io = req.app.get("io");
+        if (io && chat) {
+            chat.participants.forEach((participantId) => {
+                const targetId = participantId.toString();
+                if (targetId !== req.user._id.toString()) {
+                    io.to(targetId).emit("message_deleted", {
+                        messageId,
+                        chatId
+                    });
+                }
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            messageId,
+            chatId
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     sendMessage,
-    fetchMessages
+    fetchMessages,
+    deleteMessage
 };
