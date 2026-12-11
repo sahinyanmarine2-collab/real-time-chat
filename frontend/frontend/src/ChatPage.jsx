@@ -9,7 +9,12 @@ const QUICK_EMOJIS = [
 ];
 
 const RTC_CONFIG = {
-  iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" },
+    { urls: "stun:stun.services.mozilla.com" },
+  ],
 };
 
 const chatEffectsCss = `
@@ -198,6 +203,7 @@ export default function ChatPage({ auth, onLogout }) {
   const localStreamRef = useRef(null);
   const peerConnRef = useRef(null);
   const callPeerIdRef = useRef("");
+  const pendingCandidatesRef = useRef([]);
 
   useEffect(() => {
     callPeerIdRef.current = callPeerId;
@@ -288,7 +294,21 @@ export default function ChatPage({ auth, onLogout }) {
     }
   }
 
+  async function flushPendingCandidates(pc) {
+    if (!pc || !pc.remoteDescription || pendingCandidatesRef.current.length === 0) return;
+    const queue = [...pendingCandidatesRef.current];
+    pendingCandidatesRef.current = [];
+    for (const c of queue) {
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(c));
+      } catch {
+        // անտեսել հնացած candidate-ները
+      }
+    }
+  }
+
   function cleanupCallMedia() {
+    pendingCandidatesRef.current = [];
     if (peerConnRef.current) {
       peerConnRef.current.close();
       peerConnRef.current = null;
@@ -395,6 +415,7 @@ export default function ChatPage({ auth, onLogout }) {
       await initLocalMedia();
       const pc = createPeerConnection(callPeerId);
       await pc.setRemoteDescription(new RTCSessionDescription(incomingOffer));
+      await flushPendingCandidates(pc);
 
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
@@ -543,6 +564,7 @@ export default function ChatPage({ auth, onLogout }) {
           await peerConnRef.current.setRemoteDescription(
             new RTCSessionDescription(answer)
           );
+          await flushPendingCandidates(peerConnRef.current);
           setCallState("connected");
         } catch {
           cleanupCallMedia();
@@ -552,12 +574,16 @@ export default function ChatPage({ auth, onLogout }) {
 
     socket.on("ice_candidate", async (payload) => {
       const candidate = payload?.candidate;
-      if (candidate && peerConnRef.current) {
+      if (!candidate) return;
+      const pc = peerConnRef.current;
+      if (pc && pc.remoteDescription) {
         try {
-          await peerConnRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+          await pc.addIceCandidate(new RTCIceCandidate(candidate));
         } catch {
           // անտեսել հնացած candidate-ները
         }
+      } else {
+        pendingCandidatesRef.current.push(candidate);
       }
     });
 
