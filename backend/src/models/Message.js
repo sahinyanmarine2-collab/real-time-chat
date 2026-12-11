@@ -7,10 +7,23 @@ const messageSchema = new mongoose.Schema(
             ref: "User",
             required: true
         },
+        messageType: {
+            type: String,
+            enum: ["text", "audio"],
+            default: "text"
+        },
         content: {
             type: String,
             trim: true,
             required: [true, "Message content cannot be empty"]
+        },
+        audioData: {
+            type: String,
+            default: ""
+        },
+        audioDuration: {
+            type: Number,
+            default: 0
         },
         chat: {
             type: mongoose.Schema.Types.ObjectId,
@@ -18,6 +31,12 @@ const messageSchema = new mongoose.Schema(
             required: true
         },
         readBy: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "User"
+            }
+        ],
+        deletedFor: [
             {
                 type: mongoose.Schema.Types.ObjectId,
                 ref: "User"
