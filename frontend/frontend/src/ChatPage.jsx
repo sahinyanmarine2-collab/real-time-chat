@@ -1672,6 +1672,7 @@ export default function ChatPage({ auth, onLogout }) {
               <div
                 style={{
                   flex: 1,
+                  ...chatWallpaperStyle,
                   overflowY: "auto",
                   padding: isMobile ? "16px 14px" : "22px 28px",
                   display: "flex",
@@ -1693,8 +1694,8 @@ export default function ChatPage({ auth, onLogout }) {
                         alignSelf: isMine ? "flex-end" : "flex-start",
                         maxWidth: isMobile ? "82%" : "64%",
                         background: isMine
-                          ? "linear-gradient(135deg, #4f46e5 0%, #2563eb 100%)"
-                          : "rgba(255, 255, 255, 0.94)",
+                          ? "linear-gradient(135deg, #ec4899 0%, #a855f7 100%)"
+                          : "#ffffff",
                         backdropFilter: isMine ? "none" : "blur(8px)",
                         color: isMine ? "#ffffff" : "#0f172a",
                         padding: "11px 16px",
@@ -1702,8 +1703,8 @@ export default function ChatPage({ auth, onLogout }) {
                           ? "18px 18px 5px 18px"
                           : "18px 18px 18px 5px",
                         boxShadow: isMine
-                          ? "0 14px 26px -10px rgba(79, 70, 229, 0.52)"
-                          : "0 6px 18px -8px rgba(15, 23, 42, 0.12)",
+                          ? "0 12px 24px -10px rgba(219, 39, 119, 0.42)"
+                          : "0 6px 16px -8px rgba(139, 92, 246, 0.14)",
                         border: isMine ? "none" : "1px solid rgba(226, 232, 240, 0.9)",
                       }}
                     >
