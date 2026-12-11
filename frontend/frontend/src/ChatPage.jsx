@@ -161,9 +161,9 @@ function formatTime(isoString) {
 }
 
 function SwipeToDeleteBox({ enabled, onDelete, children }) {
-  const [offsetX, setOffsetX] = React.useState(0);
-  const [dragging, setDragging] = React.useState(false);
-  const startXRef = React.useRef(null);
+  const [offsetX, setOffsetX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const startXRef = useRef(null);
 
   if (!enabled) {
     return children;
@@ -179,7 +179,6 @@ function SwipeToDeleteBox({ enabled, onDelete, children }) {
   const handlePointerMove = (e) => {
     if (!dragging || startXRef.current === null) return;
     const deltaX = e.clientX - startXRef.current;
-    // Թույլ ենք տալիս քաշել միայն դեպի ձախ (մինչև -95px)
     const nextOffset = Math.max(-95, Math.min(0, deltaX));
     setOffsetX(nextOffset);
   };
@@ -671,20 +670,6 @@ export default function ChatPage({ auth, onLogout }) {
       cleanupCallMedia();
     });
 
-    socket.on("message_deleted", ({ messageId, chatId }) => {
-      if (!messageId) return;
-      setMessages((prev) => prev.filter((m) => getId(m) !== messageId));
-      if (chatId) {
-        setChats((prev) =>
-          prev.map((c) => {
-            if (getId(c) !== chatId) return c;
-            const latestId = getId(c.latestMessage);
-            return latestId === messageId ? { ...c, latestMessage: null } : c;
-          })
-        );
-      }
-    });
-
     return () => {
       cleanupCallMedia();
       socket.disconnect();
@@ -715,32 +700,6 @@ export default function ChatPage({ auth, onLogout }) {
     setNewMessage((prev) => `${prev}${emoji}`);
     emitTypingSignal();
     messageInputRef.current?.focus();
-  }
-
-  async function handleDeleteMessage(msg) {
-    const msgId = getId(msg);
-    const chatId = getId(msg.chat) || getId(selectedChat);
-    if (!msgId) return;
-
-    try {
-      setError("");
-      await apiRequest(`/messages/${msgId}`, {
-        method: "DELETE",
-        token,
-      });
-      setMessages((prev) => prev.filter((m) => getId(m) !== msgId));
-      if (chatId) {
-        setChats((prev) =>
-          prev.map((c) => {
-            if (getId(c) !== chatId) return c;
-            const latestId = getId(c.latestMessage);
-            return latestId === msgId ? { ...c, latestMessage: null } : c;
-          })
-        );
-      }
-    } catch (err) {
-      setError(err.message);
-    }
   }
 
   async function handleSendMessage(e) {
