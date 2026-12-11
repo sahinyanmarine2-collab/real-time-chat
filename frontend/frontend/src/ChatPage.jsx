@@ -1400,7 +1400,7 @@ export default function ChatPage({ auth, onLogout }) {
                           height: 46,
                           borderRadius: 15,
                           background: isSelected
-                            ? "linear-gradient(135deg, #4f46e5 0%, #2563eb 100%)"
+                            ? "linear-gradient(135deg, #f472b6 0%, #c084fc 100%)"
                             : "#e2e8f0",
                           color: isSelected ? "#ffffff" : "#334155",
                           display: "flex",
@@ -1601,7 +1601,7 @@ export default function ChatPage({ auth, onLogout }) {
                       width: 42,
                       height: 42,
                       borderRadius: 14,
-                      background: "linear-gradient(135deg, #4f46e5 0%, #2563eb 100%)",
+                      background: "linear-gradient(135deg, #f472b6 0%, #c084fc 100%)",
                       color: "#ffffff",
                       display: "flex",
                       alignItems: "center",
@@ -1955,7 +1955,7 @@ export default function ChatPage({ auth, onLogout }) {
                     height: 44,
                     borderRadius: 28,
                     border: "none",
-                    background: "linear-gradient(135deg, #4f46e5 0%, #2563eb 100%)",
+                    background: "linear-gradient(135deg, #f472b6 0%, #c084fc 100%)",
                     color: "#ffffff",
                     fontWeight: 700,
                     fontSize: 14,
