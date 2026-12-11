@@ -1896,6 +1896,26 @@ export default function ChatPage({ auth, onLogout }) {
                 >
                   😊
                 </button>
+                <button
+                  type="button"
+                  onClick={handleToggleVoiceRecord}
+                  disabled={!selectedChat}
+                  title={isRecordingVoice ? "Կանգնեցնել և ուղարկել" : "Ձայնագրել"}
+                  style={{
+                    padding: "0 12px",
+                    height: 40,
+                    borderRadius: 999,
+                    border: "1.5px solid #e2e8f0",
+                    background: isRecordingVoice ? "#dc2626" : "#f8fafc",
+                    color: isRecordingVoice ? "#ffffff" : "#0f172a",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: selectedChat ? "pointer" : "not-allowed",
+                    flexShrink: 0,
+                  }}
+                >
+                  {isRecordingVoice ? `⏹ Запись · ${voiceSeconds}վ` : "🎤 Запись"}
+                </button>
 
                 <input
                   ref={messageInputRef}
