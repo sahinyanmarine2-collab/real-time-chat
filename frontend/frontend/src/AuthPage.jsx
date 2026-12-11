@@ -1,21 +1,6 @@
 import { useState } from "react";
 import { apiRequest } from "./api";
 
-const authKeyframes = `
-@keyframes floatOrbA {
-  0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
-  50% { transform: translate3d(28px, -24px, 40px) scale(1.08); }
-}
-@keyframes floatOrbB {
-  0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
-  50% { transform: translate3d(-24px, 22px, 30px) scale(1.06); }
-}
-@keyframes cardEnter3D {
-  0% { opacity: 0; transform: translate3d(0, 26px, -40px) rotateX(6deg); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateX(0deg); }
-}
-`;
-
 export default function AuthPage({ onAuthSuccess }) {
   const [mode, setMode] = useState("login"); // "login" | "register"
   const [name, setName] = useState("");
@@ -76,30 +61,27 @@ export default function AuthPage({ onAuthSuccess }) {
     borderRadius: 15,
     border:
       focusedField === fieldName
-        ? "1.5px solid #6366f1"
-        : "1.5px solid rgba(148, 163, 184, 0.35)",
-    background:
-      focusedField === fieldName
-        ? "#ffffff"
-        : "rgba(248, 250, 252, 0.85)",
-    color: "#0f172a",
+        ? "1.5px solid #a855f7"
+        : "1.5px solid rgba(236, 72, 153, 0.22)",
+    background: focusedField === fieldName ? "#ffffff" : "rgba(255, 255, 255, 0.82)",
+    color: "#1e1b4b",
     fontSize: 14.5,
     outline: "none",
     boxShadow:
       focusedField === fieldName
-        ? "0 0 0 4px rgba(99, 102, 241, 0.18), inset 0 1px 2px rgba(15, 23, 42, 0.06)"
-        : "inset 0 2px 6px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.85)",
+        ? "0 0 0 4px rgba(168, 85, 247, 0.16)"
+        : "0 4px 14px -8px rgba(139, 92, 246, 0.18)",
+    transition: "all 0.18s ease",
   });
 
-  const titleText = mode === "login" ? "Login · 3D Chat" : "Ստեղծել հաշիվ";
+  const titleText = mode === "login" ? "Բարի վերադարձ" : "Ստեղծել հաշիվ";
   const subtitleText =
     mode === "login"
-      ? "Մուտք գործիր քո հաշիվ՝ ակնթարթային նամակների և ձայնային զրույցների համար"
+      ? "Մուտք գործիր քո հաշիվ՝ շարունակելու զրույցները"
       : "Գրանցվիր անունով, email-ով կամ հեռախոսահամարով";
 
   return (
     <div
-      className="scene-3d"
       style={{
         position: "relative",
         minHeight: "100vh",
@@ -111,75 +93,66 @@ export default function AuthPage({ onAuthSuccess }) {
         padding: 20,
         overflow: "hidden",
         background:
-          "radial-gradient(circle at 15% 15%, #312e81 0%, #0f172a 48%, #070b14 100%)",
+          "linear-gradient(135deg, #fdf2f8 0%, #ffffff 48%, #f3e8ff 100%)",
       }}
     >
-      <style>{authKeyframes}</style>
-
-      {/* 3D ծավալային լուսային գնդեր */}
+      {/* Նուրբ բաց վարդագույն և մանուշակագույն լուսային շողեր */}
       <div
         style={{
           position: "absolute",
           top: -90,
           left: -70,
-          width: 340,
-          height: 340,
+          width: 320,
+          height: 320,
           borderRadius: "50%",
-          background:
-            "radial-gradient(circle at 30% 30%, rgba(129, 140, 248, 0.55), rgba(79, 70, 229, 0.12) 65%, transparent 75%)",
-          boxShadow: "0 0 90px rgba(99, 102, 241, 0.25)",
-          animation: "floatOrbA 10s ease-in-out infinite",
+          background: "radial-gradient(circle, rgba(244, 114, 182, 0.28), transparent 72%)",
           pointerEvents: "none",
         }}
       />
       <div
         style={{
           position: "absolute",
-          bottom: -110,
-          right: -80,
-          width: 380,
-          height: 380,
+          bottom: -100,
+          right: -70,
+          width: 350,
+          height: 350,
           borderRadius: "50%",
-          background:
-            "radial-gradient(circle at 35% 35%, rgba(56, 189, 248, 0.45), rgba(14, 165, 233, 0.1) 65%, transparent 75%)",
-          boxShadow: "0 0 100px rgba(56, 189, 248, 0.2)",
-          animation: "floatOrbB 12s ease-in-out infinite",
+          background: "radial-gradient(circle, rgba(167, 139, 250, 0.28), transparent 72%)",
           pointerEvents: "none",
         }}
       />
 
-      {/* 3D ռելիեֆային քարտ */}
       <div
-        className="card-3d"
         style={{
           position: "relative",
           zIndex: 2,
           width: "100%",
-          maxWidth: 440,
+          maxWidth: 430,
           borderRadius: 28,
           padding: "32px 28px",
-          backdropFilter: "blur(24px)",
-          WebkitBackdropFilter: "blur(24px)",
-          animation: "cardEnter3D 0.45s cubic-bezier(0.22, 1, 0.36, 1) both",
+          background: "rgba(255, 255, 255, 0.88)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          border: "1px solid rgba(236, 72, 153, 0.2)",
+          boxShadow:
+            "0 24px 60px -18px rgba(139, 92, 246, 0.24), 0 8px 20px -8px rgba(236, 72, 153, 0.14)",
         }}
       >
         <div
           style={{
             display: "inline-flex",
             alignItems: "center",
-            gap: 8,
-            padding: "6px 12px",
+            gap: 6,
+            padding: "5px 12px",
             borderRadius: 999,
-            background: "linear-gradient(135deg, #4f46e5, #0ea5e9)",
-            color: "#ffffff",
+            background: "linear-gradient(135deg, #fce7f3, #ede9fe)",
+            color: "#7e22ce",
             fontSize: 12,
             fontWeight: 700,
-            letterSpacing: "0.04em",
-            boxShadow: "0 8px 18px -6px rgba(79, 70, 229, 0.6)",
             marginBottom: 14,
           }}
         >
-          <span>✦ 3D SPATIAL MESSENGER</span>
+          <span>♡ Pastel Chat</span>
         </div>
 
         <h1
@@ -187,8 +160,8 @@ export default function AuthPage({ onAuthSuccess }) {
             margin: "0 0 6px",
             fontSize: 28,
             fontWeight: 800,
-            letterSpacing: "-0.03em",
-            color: "#0f172a",
+            letterSpacing: "-0.025em",
+            color: "#1e1b4b",
           }}
         >
           {titleText}
@@ -197,14 +170,14 @@ export default function AuthPage({ onAuthSuccess }) {
           style={{
             margin: "0 0 22px",
             fontSize: 13.5,
-            color: "#475569",
+            color: "#64748b",
             lineHeight: 1.5,
           }}
         >
           {subtitleText}
         </p>
 
-        {/* Login / Register 3D Switch */}
+        {/* Login / Register Switch */}
         <div
           style={{
             display: "grid",
@@ -212,8 +185,8 @@ export default function AuthPage({ onAuthSuccess }) {
             gap: 6,
             padding: 5,
             borderRadius: 16,
-            background: "rgba(226, 232, 240, 0.72)",
-            boxShadow: "inset 0 2px 5px rgba(15, 23, 42, 0.1)",
+            background: "#fdf2f8",
+            border: "1px solid rgba(236, 72, 153, 0.16)",
             marginBottom: 20,
           }}
         >
@@ -230,14 +203,11 @@ export default function AuthPage({ onAuthSuccess }) {
               cursor: "pointer",
               fontWeight: 700,
               fontSize: 13.5,
-              background:
-                mode === "login"
-                  ? "linear-gradient(145deg, #ffffff, #f8fafc)"
-                  : "transparent",
-              color: mode === "login" ? "#3730a3" : "#475569",
+              background: mode === "login" ? "#ffffff" : "transparent",
+              color: mode === "login" ? "#9d174d" : "#64748b",
               boxShadow:
                 mode === "login"
-                  ? "0 6px 14px -4px rgba(15, 23, 42, 0.2), 0 1px 0 #ffffff"
+                  ? "0 6px 16px -6px rgba(236, 72, 153, 0.28)"
                   : "none",
               transition: "all 0.18s ease",
             }}
@@ -257,14 +227,11 @@ export default function AuthPage({ onAuthSuccess }) {
               cursor: "pointer",
               fontWeight: 700,
               fontSize: 13.5,
-              background:
-                mode === "register"
-                  ? "linear-gradient(145deg, #ffffff, #f8fafc)"
-                  : "transparent",
-              color: mode === "register" ? "#3730a3" : "#475569",
+              background: mode === "register" ? "#ffffff" : "transparent",
+              color: mode === "register" ? "#6d28d9" : "#64748b",
               boxShadow:
                 mode === "register"
-                  ? "0 6px 14px -4px rgba(15, 23, 42, 0.2), 0 1px 0 #ffffff"
+                  ? "0 6px 16px -6px rgba(139, 92, 246, 0.28)"
                   : "none",
               transition: "all 0.18s ease",
             }}
@@ -284,7 +251,6 @@ export default function AuthPage({ onAuthSuccess }) {
                 onFocus={() => setFocusedField("name")}
                 onBlur={() => setFocusedField("")}
                 required
-                className="input-3d"
                 style={getInputStyle("name")}
               />
               <input
@@ -294,7 +260,6 @@ export default function AuthPage({ onAuthSuccess }) {
                 onChange={(e) => setPhone(e.target.value)}
                 onFocus={() => setFocusedField("phone")}
                 onBlur={() => setFocusedField("")}
-                className="input-3d"
                 style={getInputStyle("phone")}
               />
             </>
@@ -308,7 +273,6 @@ export default function AuthPage({ onAuthSuccess }) {
             onFocus={() => setFocusedField("email")}
             onBlur={() => setFocusedField("")}
             required
-            className="input-3d"
             style={getInputStyle("email")}
           />
 
@@ -320,7 +284,6 @@ export default function AuthPage({ onAuthSuccess }) {
             onFocus={() => setFocusedField("password")}
             onBlur={() => setFocusedField("")}
             required
-            className="input-3d"
             style={getInputStyle("password")}
           />
 
@@ -329,9 +292,9 @@ export default function AuthPage({ onAuthSuccess }) {
               style={{
                 padding: "10px 14px",
                 borderRadius: 12,
-                background: "rgba(239, 68, 68, 0.12)",
-                border: "1px solid rgba(239, 68, 68, 0.35)",
-                color: "#b91c1c",
+                background: "#fff1f2",
+                border: "1px solid #fecdd3",
+                color: "#be123c",
                 fontSize: 13,
                 fontWeight: 600,
               }}
@@ -343,15 +306,13 @@ export default function AuthPage({ onAuthSuccess }) {
           <button
             type="submit"
             disabled={loading}
-            className="btn-3d"
+            className="pro-btn-grad"
             style={{
               marginTop: 6,
               width: "100%",
               padding: "14px 18px",
               borderRadius: 16,
               border: "none",
-              background:
-                "linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #0ea5e9 100%)",
               color: "#ffffff",
               fontSize: 15,
               fontWeight: 700,
@@ -362,7 +323,7 @@ export default function AuthPage({ onAuthSuccess }) {
             {loading
               ? "Մուտք..."
               : mode === "login"
-              ? "Մուտք գործել (Login)"
+              ? "Մուտք գործել"
               : "Ստեղծել հաշիվ"}
           </button>
         </form>
