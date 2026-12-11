@@ -32,9 +32,13 @@ const sendMessage = async (req, res, next) => {
 
         let message = await Message.create({
             sender: req.user._id,
-            content: content.trim(),
+            messageType: isAudio ? "audio" : "text",
+            content: (content && content.trim()) || (isAudio ? "🎤 Ձայնային հաղորդագրություն" : ""),
+            audioData: isAudio ? audioData : "",
+            audioDuration: isAudio ? Number(audioDuration) || 0 : 0,
             chat: chatId,
-            readBy: [req.user._id]
+            readBy: [req.user._id],
+            deletedFor: []
         });
 
         message = await message.populate("sender", "username email avatar");
