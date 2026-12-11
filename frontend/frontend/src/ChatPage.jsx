@@ -201,6 +201,35 @@ export default function ChatPage({ auth, onLogout }) {
 
   const socketRef = useRef(null);
   const selectedChatIdRef = useRef("");
+
+  const chatWallpaperStyle = (() => {
+    const raw = String((selectedChat && (selectedChat._id || selectedChat.id)) || "0");
+    const idx = raw.split("").reduce((s, c) => s + c.charCodeAt(0), 0) % 4;
+    const themes = [
+      {
+        backgroundColor: "#fdf7fb",
+        backgroundImage:
+          "radial-gradient(circle at 15% 18%, rgba(244, 114, 182, 0.24), transparent 45%), radial-gradient(circle at 85% 22%, rgba(192, 132, 252, 0.25), transparent 46%), linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(245,243,255,0.58) 100%)",
+      },
+      {
+        backgroundColor: "#faf6ff",
+        backgroundImage:
+          "radial-gradient(circle at 82% 16%, rgba(168, 85, 247, 0.24), transparent 45%), radial-gradient(circle at 20% 80%, rgba(249, 168, 212, 0.30), transparent 48%), linear-gradient(180deg, rgba(253,242,248,0.68) 0%, rgba(255,255,255,0.78) 100%)",
+      },
+      {
+        backgroundColor: "#fff6fa",
+        backgroundImage:
+          "radial-gradient(circle at 25% 15%, rgba(251, 207, 232, 0.38), transparent 46%), radial-gradient(circle at 78% 76%, rgba(221, 214, 254, 0.35), transparent 48%), linear-gradient(135deg, #ffffff 0%, #fdf2f8 50%, #f5f3ff 100%)",
+      },
+      {
+        backgroundColor: "#f9f5ff",
+        backgroundImage:
+          "radial-gradient(circle at 50% 12%, rgba(216, 180, 254, 0.30), transparent 45%), radial-gradient(circle at 12% 85%, rgba(244, 114, 182, 0.22), transparent 46%), linear-gradient(180deg, rgba(255,255,255,0.75) 0%, rgba(252,231,243,0.48) 100%)",
+      },
+    ];
+    return themes[idx];
+  })();
+
   const typingTimeoutRef = useRef(null);
   const messagesEndRef = useRef(null);
   const messageInputRef = useRef(null);
